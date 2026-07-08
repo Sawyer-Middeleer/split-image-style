@@ -1,0 +1,13 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+
+# generated output (keep examples/, ignore stray runs)
+/out/
+*-base.jpg
+*-base.png
+*-styled.jpg
+*-styled.png
