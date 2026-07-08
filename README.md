@@ -25,7 +25,7 @@ them behind a mask you control. Sharing one composition is what keeps them align
 Requires **Python 3.9+**.
 
 ```bash
-git clone https://github.com/YOURNAME/split-image-style && cd split-image-style
+git clone https://github.com/Sawyer-Middeleer/split-image-style && cd split-image-style
 pip install -r requirements.txt
 ```
 
