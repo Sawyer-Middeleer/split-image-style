@@ -97,6 +97,12 @@ def main() -> None:
     ap.add_argument("--keep", action="store_true", help="Keep the base + replica intermediates")
     args = ap.parse_args()
 
+    # Fail fast on bad parameters before spending any API calls.
+    try:
+        composite_split.validate_params(args.seam, args.original, args.frac, args.out)
+    except ValueError as e:
+        sys.exit(f"error: {e}")
+
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 

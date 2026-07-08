@@ -40,7 +40,8 @@ def find_api_key() -> str:
 
     for candidate in (Path(__file__).resolve().parent / ".env", Path.cwd() / ".env"):
         if candidate.is_file():
-            m = re.search(r"^GEMINI_API_KEY=(.+)$", candidate.read_text(), re.M)
+            m = re.search(r"^(?:export\s+)?GEMINI_API_KEY=(.+)$",
+                          candidate.read_text(encoding="utf-8"), re.M)
             if m:
                 return m.group(1).strip().strip("\"'")
 
@@ -69,16 +70,20 @@ def generate(prompt: str, references: list[Path], n: int, key: str, model: str) 
         "generationConfig": {"candidateCount": n} if n > 1 else {},
     }
     req = urllib.request.Request(
-        f"{endpoint_for(model)}?key={key}",
+        endpoint_for(model),
         data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": key},
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.load(resp)
     except urllib.error.HTTPError as e:
-        sys.exit(f"error: HTTP {e.code}\n{e.read().decode()[:2000]}")
+        sys.exit(f"error: HTTP {e.code}\n{e.read().decode(errors='replace')[:2000]}")
+    except (urllib.error.URLError, OSError) as e:
+        sys.exit(f"error: could not reach the Gemini API: {e}")
+    except json.JSONDecodeError as e:
+        sys.exit(f"error: unexpected (non-JSON) response from the Gemini API: {e}")
 
     images: list[tuple[str, bytes]] = []
     for cand in data.get("candidates", []):

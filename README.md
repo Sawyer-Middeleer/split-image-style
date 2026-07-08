@@ -22,14 +22,24 @@ them behind a mask you control. Sharing one composition is what keeps them align
 
 ## Install
 
+Requires **Python 3.9+**.
+
 ```bash
-git clone <this-repo> split-image-style && cd split-image-style
+git clone https://github.com/YOURNAME/split-image-style && cd split-image-style
 pip install -r requirements.txt
-export GEMINI_API_KEY=...   # https://aistudio.google.com/apikey
 ```
 
-Uses Google's Gemini image models (Nano Banana). `gemini-3-pro-image` gives the
-best results; the flash models are cheaper for iteration.
+Set your Gemini API key ([get one here](https://aistudio.google.com/apikey)):
+
+```bash
+export GEMINI_API_KEY=...        # macOS / Linux
+$env:GEMINI_API_KEY = "..."      # Windows PowerShell
+# or, cross-platform: cp .env.example .env  and fill it in
+```
+
+Uses Google's Gemini image models (Nano Banana). The default `gemini-3-pro-image`
+gives the best results; pass `--model gemini-3.1-flash-image` to iterate more
+cheaply. Image-generation availability can vary by region — see Google AI Studio.
 
 ## Use it
 
@@ -82,11 +92,22 @@ The stylized half is just a prompt. A few that work well:
 
 ## Files
 
-- `shatter.py` — one-command orchestrator (base → replica → composite).
+- `shatter.py` — the CLI entry point; one-command orchestrator (base → replica → composite).
 - `composite_split.py` — the mask/composite library + CLI (use directly if you
   already have a base and a replica).
 - `generate.py` — thin Gemini image wrapper.
+- `SKILL.md` — packages this repo as an agent skill (e.g. for Claude Code). Ignore
+  it if you're just using the CLI.
+
+## Cost & responsible use
+
+- **Cost.** Each run calls the paid Gemini image API **twice** (base + styled
+  replica), or once with `--base-image`. The default `gemini-3-pro-image` is the
+  highest-quality, priciest tier — use `--model gemini-3.1-flash-image` to iterate.
+- **Synthetic media.** Generated people are not real. Don't present outputs as
+  genuine photographs of real individuals or use them to impersonate anyone.
+  Gemini image output carries an invisible [SynthID](https://deepmind.google/technologies/synthid/) watermark.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Issues and PRs welcome.
